@@ -35,7 +35,17 @@ fn oauth_success_html() -> &'static str {
     </html>"
 }
 
+fn escape_html(input: &str) -> String {
+    input
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#x27;")
+}
+
 fn oauth_fail_html(message: &str) -> String {
+    let safe_message = escape_html(message);
     format!(
         "HTTP/1.1 400 Bad Request\r\nContent-Type: text/html; charset=utf-8\r\n\r\n\
     <html>\
@@ -44,7 +54,7 @@ fn oauth_fail_html(message: &str) -> String {
         <p>{}</p>\
     </body>\
     </html>",
-        message
+        safe_message
     )
 }
 
@@ -54,9 +64,6 @@ fn oauth_not_found_response() -> &'static str {
 
 fn oauth_options_response() -> &'static str {
     "HTTP/1.1 200 OK\r\n\
-    Access-Control-Allow-Origin: *\r\n\
-    Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n\
-    Access-Control-Allow-Headers: Content-Type\r\n\
     Content-Length: 0\r\n\r\n"
 }
 
