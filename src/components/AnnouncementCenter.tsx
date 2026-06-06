@@ -137,7 +137,11 @@ export function AnnouncementCenter({
 
   const closeDetail = async (reopenList = false) => {
     if (detailAnnouncement && announcementState.unreadIds.includes(detailAnnouncement.id)) {
-      await markAsRead(detailAnnouncement.id);
+      try {
+        await markAsRead(detailAnnouncement.id);
+      } catch {
+        // Mark-as-read is non-critical; proceed with closing the detail view
+      }
     }
     setDetailAnnouncement(null);
     setDetailFromList(false);
@@ -148,7 +152,11 @@ export function AnnouncementCenter({
 
   const handleAnnouncementClick = async (announcement: Announcement) => {
     if (announcementState.unreadIds.includes(announcement.id)) {
-      await markAsRead(announcement.id);
+      try {
+        await markAsRead(announcement.id);
+      } catch {
+        // Mark-as-read is non-critical; proceed with showing the announcement
+      }
     }
     setDetailAnnouncement(announcement);
     setDetailFromList(true);
@@ -244,7 +252,7 @@ export function AnnouncementCenter({
                   <button
                     className="announcement-toolbar-text-btn"
                     onClick={() => {
-                      void markAllAsRead();
+                      void markAllAsRead().catch(() => {});
                     }}
                     disabled={unreadCount === 0}
                   >

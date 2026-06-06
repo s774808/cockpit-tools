@@ -16,6 +16,7 @@ const EMPTY_STATE: AnnouncementState = {
 interface AnnouncementStoreState {
   state: AnnouncementState;
   loading: boolean;
+  error: string | null;
   initialized: boolean;
   fetchState: (forceRefresh?: boolean) => Promise<AnnouncementState>;
   markAsRead: (id: string) => Promise<AnnouncementState>;
@@ -25,10 +26,11 @@ interface AnnouncementStoreState {
 export const useAnnouncementStore = create<AnnouncementStoreState>((set) => ({
   state: EMPTY_STATE,
   loading: false,
+  error: null,
   initialized: false,
 
   fetchState: async (forceRefresh = false) => {
-    set({ loading: true });
+    set({ loading: true, error: null });
     try {
       const nextState = forceRefresh
         ? await forceRefreshAnnouncements()
@@ -37,7 +39,7 @@ export const useAnnouncementStore = create<AnnouncementStoreState>((set) => ({
       return nextState;
     } catch (error) {
       console.error('加载公告失败:', error);
-      set({ loading: false, initialized: true });
+      set({ error: String(error), loading: false, initialized: true });
       return EMPTY_STATE;
     }
   },
@@ -47,6 +49,7 @@ export const useAnnouncementStore = create<AnnouncementStoreState>((set) => ({
       await markAnnouncementAsRead(id);
     } catch (error) {
       console.error('标记公告已读失败:', error);
+      throw error;
     }
 
     const nextState = await getAnnouncementState().catch((error) => {
@@ -62,6 +65,7 @@ export const useAnnouncementStore = create<AnnouncementStoreState>((set) => ({
       await markAllAnnouncementsAsRead();
     } catch (error) {
       console.error('全部标记公告已读失败:', error);
+      throw error;
     }
 
     const nextState = await getAnnouncementState().catch((error) => {

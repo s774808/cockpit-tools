@@ -85,10 +85,11 @@ export const useCodexAccountStore = create<CodexAccountState>((set, get) => ({
   fetchCurrentAccount: async () => {
     try {
       const currentAccount = await codexService.getCurrentCodexAccount();
-      set({ currentAccount });
+      set({ currentAccount, error: null });
       persistCodexCurrentAccountCache(currentAccount);
     } catch (e) {
       console.error('获取当前 Codex 账号失败:', e);
+      set({ error: String(e) });
     }
   },
   

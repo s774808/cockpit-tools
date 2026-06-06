@@ -121,10 +121,11 @@ export const useAccountStore = create<AccountState>((set, get) => ({
         fetchCurrentPromise = (async () => {
             try {
                 const account = await accountService.getCurrentAccount();
-                set({ currentAccount: account });
+                set({ currentAccount: account, error: null });
                 persistCurrentAccountCache(account);
             } catch (e) {
                 console.error('Failed to fetch current account:', e);
+                set({ error: String(e) });
             } finally {
                 setTimeout(() => {
                     fetchCurrentPromise = null;
