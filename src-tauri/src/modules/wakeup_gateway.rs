@@ -313,7 +313,7 @@ fn trim_non_empty(value: Option<String>) -> Option<String> {
 fn json_response(status_code: u16, status_text: &str, body: &Value) -> Vec<u8> {
     let body_bytes = serde_json::to_vec(body).unwrap_or_else(|_| b"{}".to_vec());
     let headers = format!(
-        "HTTP/1.1 {} {}\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\n\r\n",
+        "HTTP/1.1 {} {}\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         status_code,
         status_text,
         body_bytes.len()
@@ -326,7 +326,7 @@ fn json_response(status_code: u16, status_text: &str, body: &Value) -> Vec<u8> {
 fn text_response(status_code: u16, status_text: &str, body: &str, content_type: &str) -> Vec<u8> {
     let body_bytes = body.as_bytes();
     let headers = format!(
-        "HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\n\r\n",
+        "HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         status_code, status_text, content_type, body_bytes.len()
     );
     let mut resp = headers.into_bytes();

@@ -295,7 +295,17 @@ fn oauth_success_html() -> &'static str {
 </html>"#
 }
 
+fn escape_html(input: &str) -> String {
+    input
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#x27;")
+}
+
 fn oauth_fail_html(message: &str) -> String {
+    let safe_message = escape_html(message);
     format!(
         r#"<!DOCTYPE html>
 <html>
@@ -316,7 +326,7 @@ fn oauth_fail_html(message: &str) -> String {
   </div>
 </body>
 </html>"#,
-        message
+        safe_message
     )
 }
 
