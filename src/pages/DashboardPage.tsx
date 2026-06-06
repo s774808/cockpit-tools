@@ -179,6 +179,14 @@ export function DashboardPage({ onNavigate, onOpenPlatformLayout, onEasterEggTri
   // Refresh States
   const [refreshing, setRefreshing] = React.useState<Set<string>>(new Set());
   const [switching, setSwitching] = React.useState<Set<string>>(new Set());
+  const [actionError, setActionError] = React.useState<string | null>(null);
+  const actionErrorTimerRef = React.useRef<number | null>(null);
+  const showActionError = React.useCallback((error: unknown) => {
+    const msg = error instanceof Error ? error.message : String(error);
+    setActionError(msg);
+    if (actionErrorTimerRef.current) window.clearTimeout(actionErrorTimerRef.current);
+    actionErrorTimerRef.current = window.setTimeout(() => setActionError(null), 5000);
+  }, []);
   const [githubCopilotCurrentId, setGitHubCopilotCurrentId] = React.useState<string | null>(() => {
     try {
       return localStorage.getItem(GHCP_CURRENT_ACCOUNT_ID_KEY);
@@ -222,6 +230,7 @@ export function DashboardPage({ onNavigate, onOpenPlatformLayout, onEasterEggTri
       await useAccountStore.getState().refreshQuota(accountId);
     } catch (error) {
       console.error('Refresh failed:', error);
+      showActionError(error);
     } finally {
       setRefreshing(prev => {
         const next = new Set(prev);
@@ -238,6 +247,7 @@ export function DashboardPage({ onNavigate, onOpenPlatformLayout, onEasterEggTri
       await useCodexAccountStore.getState().refreshQuota(accountId);
     } catch (error) {
       console.error('Refresh failed:', error);
+      showActionError(error);
     } finally {
       setRefreshing(prev => {
         const next = new Set(prev);
@@ -254,6 +264,7 @@ export function DashboardPage({ onNavigate, onOpenPlatformLayout, onEasterEggTri
       await useGitHubCopilotAccountStore.getState().refreshToken(accountId);
     } catch (error) {
       console.error('Refresh failed:', error);
+      showActionError(error);
     } finally {
       setRefreshing(prev => {
         const next = new Set(prev);
@@ -270,6 +281,7 @@ export function DashboardPage({ onNavigate, onOpenPlatformLayout, onEasterEggTri
       await useWindsurfAccountStore.getState().refreshToken(accountId);
     } catch (error) {
       console.error('Refresh failed:', error);
+      showActionError(error);
     } finally {
       setRefreshing((prev) => {
         const next = new Set(prev);
@@ -286,6 +298,7 @@ export function DashboardPage({ onNavigate, onOpenPlatformLayout, onEasterEggTri
       await useKiroAccountStore.getState().refreshToken(accountId);
     } catch (error) {
       console.error('Refresh failed:', error);
+      showActionError(error);
     } finally {
       setRefreshing((prev) => {
         const next = new Set(prev);
@@ -305,6 +318,7 @@ export function DashboardPage({ onNavigate, onOpenPlatformLayout, onEasterEggTri
       }
     } catch (error) {
       console.error('Card refresh failed:', error);
+      showActionError(error);
     } finally {
       setCardRefreshing(prev => ({ ...prev, ag: false }));
     }
@@ -320,6 +334,7 @@ export function DashboardPage({ onNavigate, onOpenPlatformLayout, onEasterEggTri
       }
     } catch (error) {
       console.error('Card refresh failed:', error);
+      showActionError(error);
     } finally {
       setCardRefreshing(prev => ({ ...prev, codex: false }));
     }
@@ -335,6 +350,7 @@ export function DashboardPage({ onNavigate, onOpenPlatformLayout, onEasterEggTri
       }
     } catch (error) {
       console.error('Card refresh failed:', error);
+      showActionError(error);
     } finally {
       setCardRefreshing(prev => ({ ...prev, githubCopilot: false }));
     }
@@ -350,6 +366,7 @@ export function DashboardPage({ onNavigate, onOpenPlatformLayout, onEasterEggTri
       }
     } catch (error) {
       console.error('Card refresh failed:', error);
+      showActionError(error);
     } finally {
       setCardRefreshing((prev) => ({ ...prev, windsurf: false }));
     }
@@ -365,6 +382,7 @@ export function DashboardPage({ onNavigate, onOpenPlatformLayout, onEasterEggTri
       }
     } catch (error) {
       console.error('Card refresh failed:', error);
+      showActionError(error);
     } finally {
       setCardRefreshing((prev) => ({ ...prev, kiro: false }));
     }
@@ -379,6 +397,7 @@ export function DashboardPage({ onNavigate, onOpenPlatformLayout, onEasterEggTri
       localStorage.setItem(GHCP_CURRENT_ACCOUNT_ID_KEY, accountId);
     } catch (error) {
       console.error('Switch failed:', error);
+      showActionError(error);
     } finally {
       setSwitching((prev) => {
         const next = new Set(prev);
@@ -397,6 +416,7 @@ export function DashboardPage({ onNavigate, onOpenPlatformLayout, onEasterEggTri
       localStorage.setItem(WINDSURF_CURRENT_ACCOUNT_ID_KEY, accountId);
     } catch (error) {
       console.error('Switch failed:', error);
+      showActionError(error);
     } finally {
       setSwitching((prev) => {
         const next = new Set(prev);
@@ -415,6 +435,7 @@ export function DashboardPage({ onNavigate, onOpenPlatformLayout, onEasterEggTri
       localStorage.setItem(KIRO_CURRENT_ACCOUNT_ID_KEY, accountId);
     } catch (error) {
       console.error('Switch failed:', error);
+      showActionError(error);
     } finally {
       setSwitching((prev) => {
         const next = new Set(prev);
@@ -1255,6 +1276,12 @@ export function DashboardPage({ onNavigate, onOpenPlatformLayout, onEasterEggTri
 
   return (
     <main className="main-content dashboard-page fade-in">
+      {actionError && (
+        <div className="dashboard-action-error" role="alert">
+          <span>{actionError}</span>
+          <button onClick={() => setActionError(null)} aria-label={t('common.close', '关闭')}>✕</button>
+        </div>
+      )}
       <div className="page-tabs-row" style={{ minHeight: '60px' }}>
          <div className="page-tabs-label dashboard-title-label">
            <span>{t('nav.dashboard', '仪表盘')}</span>

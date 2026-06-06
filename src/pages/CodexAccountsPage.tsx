@@ -313,7 +313,7 @@ export function CodexAccountsPage() {
     try {
       const account = await codexService.importCodexFromLocal();
       await fetchAccounts();
-      try { await refreshQuota(account.id); await fetchAccounts(); } catch {}
+      try { await refreshQuota(account.id); await fetchAccounts(); } catch (e) { console.error('Quota refresh after import failed:', e); }
       page.setAddStatus('success');
       page.setAddMessage(t('codex.import.successMsg', '导入成功: {{email}}').replace('{{email}}', maskAccountText(account.email)));
       setTimeout(() => { closeAddModal(); }, 1200);
@@ -331,7 +331,7 @@ export function CodexAccountsPage() {
     try {
       const imported = await codexService.importCodexFromJson(trimmed);
       await fetchAccounts();
-      for (const acc of imported) { await refreshQuota(acc.id).catch(() => {}); }
+      for (const acc of imported) { await refreshQuota(acc.id).catch((e) => { console.error('Quota refresh after import failed:', e); }); }
       await fetchAccounts();
       page.setAddStatus('success');
       page.setAddMessage(t('common.shared.token.importSuccessMsg', '成功导入 {{count}} 个账号').replace('{{count}}', String(imported.length)));
